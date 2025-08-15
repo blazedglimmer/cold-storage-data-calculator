@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Storage Technical Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-export {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-add {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+        
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+        
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-cell {
+            background: #e8f4f8;
+        }
+        
+        .output-cell {
+            background: #f0f8f0;
+            font-weight: 500;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 5px;
+        }
+        
+        .info-box h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-box li {
+            padding: 5px 0;
+            color: #555;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            th, td {
+                padding: 8px 5px;
+                font-size: 12px;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧊 Cold Storage Technical Calculator</h1>
+            <p>Enter product details to calculate cold storage requirements</p>
+        </div>
+        
+        <div class="info-box">
+            <h3>📋 Instructions:</h3>
+            <ul>
+                <li>• Enter Product Name, Weight (in kg), and Temperature Range</li>
+                <li>• All other values will be calculated automatically</li>
+                <li>• Click "Export to Excel" to download your data</li>
+                <li>• Add multiple products using the "Add New Row" button</li>
+            </ul>
+        </div>
+        
+        <div class="controls">
+            <div class="button-group">
+                <button class="btn-export" onclick="exportToExcel()">📊 Export to Excel</button>
+                <button class="btn-add" onclick="addNewRow()">➕ Add New Row</button>
+                <button class="btn-clear" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Weight (kg)</th>
+                        <th>Temperature Range</th>
+                        <th>Shelf Life (Chilled)</th>
+                        <th>Shelf Life (Frozen)</th>
+                        <th>Required Humidity (%)</th>
+                        <th>Required Moisture (%)</th>
+                        <th>Pre-chilling Needed</th>
+                        <th>Dry Condition Needed</th>
+                        <th>AC Required (Tons)</th>
+                        <th>Product Density (kg/m³)</th>
+                        <th>Storage Volume (m³)</th>
+                        <th>Electricity (24hrs) kWh</th>
+                        <th>Units per Hour</th>
+                        <th>Units per 24hrs</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Product database with technical specifications
+        const productDatabase = {
+            'fruits': {
+                density: 450,
+                humidity: 85,
+                moisture: 12,
+                preChilling: 'Yes',
+                dryCondition: 'No',
+                shelfChilled: '7-14 days',
+                shelfFrozen: '6-12 months',
+                acFactor: 0.015,
+                powerFactor: 0.8
+            },
+            'vegetables': {
+                density: 400,
+                humidity: 90,
+                moisture: 15,
+                preChilling: 'Yes',
+                dryCondition: 'No',
+                shelfChilled: '5-10 days',
+                shelfFrozen: '8-10 months',
+                acFactor: 0.014,
+                powerFactor: 0.75
+            },
+            'meat': {
+                density: 650,
+                humidity: 75,
+                moisture: 8,
+                preChilling: 'Yes',
+                dryCondition: 'No',
+                shelfChilled: '3-5 days',
+                shelfFrozen: '6-9 months',
+                acFactor: 0.018,
+                powerFactor: 1.2
+            },
+            'fish': {
+                density: 600,
+                humidity: 95,
+                moisture: 10,
+                preChilling: 'Yes',
+                dryCondition: 'No',
+                shelfChilled: '2-3 days',
+                shelfFrozen: '3-6 months',
+                acFactor: 0.02,
+                powerFactor: 1.3
+            },
+            'dairy': {
+                density: 550,
+                humidity: 80,
+                moisture: 5,
+                preChilling: 'No',
+                dryCondition: 'No',
+                shelfChilled: '7-14 days',
+                shelfFrozen: '3-4 months',
+                acFactor: 0.016,
+                powerFactor: 0.9
+            },
+            'grains': {
+                density: 750,
+                humidity: 60,
+                moisture: 3,
+                preChilling: 'No',
+                dryCondition: 'Yes',
+                shelfChilled: '30-60 days',
+                shelfFrozen: '12-24 months',
+                acFactor: 0.01,
+                powerFactor: 0.5
+            },
+            'default': {
+                density: 500,
+                humidity: 80,
+                moisture: 10,
+                preChilling: 'Yes',
+                dryCondition: 'No',
+                shelfChilled: '7-10 days',
+                shelfFrozen: '6-8 months',
+                acFactor: 0.015,
+                powerFactor: 0.85
+            }
+        };
+
+        function getProductCategory(productName) {
+            const name = productName.toLowerCase();
+            if (name.includes('apple') || name.includes('banana') || name.includes('orange') || name.includes('mango') || name.includes('fruit')) {
+                return 'fruits';
+            } else if (name.includes('potato') || name.includes('onion') || name.includes('tomato') || name.includes('vegetable')) {
+                return 'vegetables';
+            } else if (name.includes('chicken') || name.includes('beef') || name.includes('pork') || name.includes('meat')) {
+                return 'meat';
+            } else if (name.includes('fish') || name.includes('salmon') || name.includes('tuna') || name.includes('seafood')) {
+                return 'fish';
+            } else if (name.includes('milk') || name.includes('cheese') || name.includes('yogurt') || name.includes('dairy')) {
+                return 'dairy';
+            } else if (name.includes('wheat') || name.includes('rice') || name.includes('grain') || name.includes('cereal')) {
+                return 'grains';
+            }
+            return 'default';
+        }
+
+        function calculateValues(productName, weight, tempRange) {
+            const category = getProductCategory(productName);
+            const specs = productDatabase[category];
+            
+            // Parse temperature range
+            let avgTemp = 4; // Default chilled temperature
+            if (tempRange.toLowerCase().includes('frozen') || tempRange.includes('-')) {
+                avgTemp = -18;
+            } else if (tempRange.includes('0')) {
+                avgTemp = 0;
+            } else {
+                // Try to extract numbers from range
+                const numbers = tempRange.match(/-?\d+/g);
+                if (numbers && numbers.length > 0) {
+                    avgTemp = parseInt(numbers[0]);
+                }
+            }
+            
+            // Calculate AC tonnage required
+            const acRequired = (weight * specs.acFactor).toFixed(2);
+            
+            // Calculate volume
+            const volume = (weight / specs.density).toFixed(2);
+            
+            // Calculate power consumption based on temperature
+            let basePower = specs.powerFactor * (weight / 100);
+            if (avgTemp < 0) {
+                basePower *= 1.5; // More power for freezing
+            }
+            if (avgTemp < -10) {
+                basePower *= 1.8; // Even more for deep freezing
+            }
+            
+            const powerPerHour = basePower.toFixed(2);
+            const power24hrs = (basePower * 24).toFixed(2);
+            
+            return {
+                shelfChilled: specs.shelfChilled,
+                shelfFrozen: specs.shelfFrozen,
+                humidity: specs.humidity,
+                moisture: specs.moisture,
+                preChilling: specs.preChilling,
+                dryCondition: specs.dryCondition,
+                acRequired: acRequired,
+                density: specs.density,
+                volume: volume,
+                power24hrs: power24hrs,
+                powerPerHour: powerPerHour,
+                units24hrs: power24hrs
+            };
+        }
+
+        function updateRow(row) {
+            const inputs = row.querySelectorAll('input, select');
+            const productName = inputs[0].value;
+            const weight = parseFloat(inputs[1].value) || 0;
+            const tempRange = inputs[2].value;
+            
+            if (productName && weight > 0 && tempRange) {
+                const values = calculateValues(productName, weight, tempRange);
+                
+                row.cells[3].textContent = values.shelfChilled;
+                row.cells[4].textContent = values.shelfFrozen;
+                row.cells[5].textContent = values.humidity + '%';
+                row.cells[6].textContent = values.moisture + '%';
+                row.cells[7].textContent = values.preChilling;
+                row.cells[8].textContent = values.dryCondition;
+                row.cells[9].textContent = values.acRequired;
+                row.cells[10].textContent = values.density;
+                row.cells[11].textContent = values.volume;
+                row.cells[12].textContent = values.power24hrs;
+                row.cells[13].textContent = values.powerPerHour;
+                row.cells[14].textContent = values.units24hrs;
+                
+                // Apply output cell styling
+                for (let i = 3; i <= 14; i++) {
+                    row.cells[i].className = 'output-cell';
+                }
+            }
+        }
+
+        function addNewRow() {
+            const tableBody = document.getElementById('tableBody');
+            const newRow = tableBody.insertRow();
+            
+            // Create input cells
+            for (let i = 0; i < 3; i++) {
+                const cell = newRow.insertCell();
+                cell.className = 'input-cell';
+                
+                if (i === 0) {
+                    // Product name
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.placeholder = 'Enter product name';
+                    input.onchange = () => updateRow(newRow);
+                    cell.appendChild(input);
+                } else if (i === 1) {
+                    // Weight
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.placeholder = 'Weight in kg';
+                    input.min = '0';
+                    input.step = '0.1';
+                    input.onchange = () => updateRow(newRow);
+                    cell.appendChild(input);
+                } else {
+                    // Temperature range
+                    const select = document.createElement('select');
+                    select.innerHTML = `
+                        <option value="">Select temperature</option>
+                        <option value="0 to 4°C">Chilled (0 to 4°C)</option>
+                        <option value="4 to 8°C">Cool (4 to 8°C)</option>
+                        <option value="-18 to -22°C">Frozen (-18 to -22°C)</option>
+                        <option value="-25 to -30°C">Deep Frozen (-25 to -30°C)</option>
+                        <option value="8 to 12°C">Mild Cool (8 to 12°C)</option>
+                    `;
+                    select.onchange = () => updateRow(newRow);
+                    cell.appendChild(select);
+                }
+            }
+            
+            // Create output cells
+            for (let i = 0; i < 12; i++) {
+                const cell = newRow.insertCell();
+                cell.className = 'output-cell';
+                cell.textContent = '-';
+            }
+            
+            // Add delete button
+            const actionCell = newRow.insertCell();
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => newRow.remove();
+            actionCell.appendChild(deleteBtn);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                document.getElementById('tableBody').innerHTML = '';
+                addNewRow(); // Add one empty row
+            }
+        }
+
+        function exportToExcel() {
+            const table = document.getElementById('dataTable');
+            const rows = [];
+            
+            // Get headers
+            const headers = [];
+            for (let i = 0; i < table.rows[0].cells.length - 1; i++) {
+                headers.push(table.rows[0].cells[i].textContent);
+            }
+            rows.push(headers);
+            
+            // Get data
+            const tableBody = document.getElementById('tableBody');
+            for (let row of tableBody.rows) {
+                const rowData = [];
+                for (let i = 0; i < row.cells.length - 1; i++) {
+                    const cell = row.cells[i];
+                    const input = cell.querySelector('input, select');
+                    if (input) {
+                        rowData.push(input.value);
+                    } else {
+                        rowData.push(cell.textContent);
+                    }
+                }
+                rows.push(rowData);
+            }
+            
+            // Create workbook
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Cold Storage Data');
+            
+            // Save file
+            XLSX.writeFile(wb, 'cold_storage_calculator.xlsx');
+        }
+
+        // Initialize with one row
+        window.onload = function() {
+            addNewRow();
+        };
+    </script>
+</body>
+</html>
